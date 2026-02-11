@@ -1,0 +1,375 @@
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Multi-View Aggregation In the Wild for Large-Scale 3D Semantic Segmentation</title>
+    <meta name="description" content="Learning Multi-View Aggregation In the Wild for Large-Scale 3D Semantic Segmentation.">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    <meta name="robots" content="all">
+    <meta content="en_EN" property="og:locale">
+    <meta content="website" property="og:type">
+    <meta content="DeepViewAgg" property="og:title">
+    <meta content="Lighter Yet Stronger Point Transformer" property="og:description">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@your_twitter_id">
+    <meta name="twitter:description" content="Learning Multi-View Aggregation In the Wild for Large-Scale 3D Semantic Segmentation">
+    <meta name="twitter:image:src" content="assets/figures/teaser.png">
+
+    <link rel="stylesheet" type="text/css" media="all" href="assets/stylesheets/main_free.css" />
+    <link rel="stylesheet" type="text/css" media="all" href="clarity/clarity.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/styles/foundation.min.css">
+    <link href="assets/fontawesome-free-6.6.0-web/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/img-comparison-slider@8/dist/styles.css"/>
+
+    <!-- <link rel="stylesheet" href="./assets/stylesheets/bulma.min.css"> -->
+    <!-- =========== JS =========== -->
+    <script src="./assets/scripts/jquery.min.js"></script>
+    <script src="./assets/scripts/jquery.event.move.min.js"></script>
+    <script src="./assets/scripts/slick.min.js"></script>
+
+    <style>
+        .no-break {
+            white-space: nowrap;
+        }
+        .logo-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            column-gap: 5%;     /* gap between logo items in % */
+            margin-top: 5%;     /* responsive top margin */
+            width: 100%;
+        }
+
+        .logo-item {
+            flex: 0 0 20%;       /* each item is 20% of the row width */
+            display: flex;
+            align-items: center;
+            gap: 4%;             /* space between superscript and logo */
+        }
+
+        .logo-item img {
+            width: 100%;         /* fill the logo-item */
+            height: auto;        /* keep aspect ratio */
+            display: block;
+        }
+
+
+
+        /* thumbnail bar */
+        .thumbs{
+        margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap
+        }
+        .thumb{
+        position:relative;
+        border:2px solid #ccc;
+        border-radius:4px;
+        overflow:hidden;
+        cursor:pointer;
+        transition:.2s;
+        }
+        .thumb.active{border-color:#ff6600;opacity:1}
+        .thumb:hover  img{opacity:1}
+
+        .thumb img{
+        width:110px;height:70px;object-fit:cover;display:block;
+        transition:.2s;
+        }
+
+        .thumb .cap{
+        position:absolute;left:0;right:0;bottom:0;
+        background:rgba(0,0,0,.55);
+        color:#fff;font-size:.7rem;line-height:1.3;
+        text-align:center;padding:2px 0;
+        pointer-events:none;
+        }
+        /* When screen width < 900px → switch to 1 column */
+        @media (max-width: 900px) {
+        .columns-2 {
+          flex-direction: column;
+        }
+        .columns-2 img {
+          width: 100%;
+          height: auto;
+        }
+        }
+    </style>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/img-comparison-slider@8/dist/index.js"></script>
+    <script src="assets/scripts/navbar.js"></script>  <!-- Comment to remove table of content. -->
+    <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+            "HTML-CSS": {
+              scale: 95,
+              fonts: ["Gyre-Pagella"],
+              imageFont: null,
+              undefinedFamily: "'Arial Unicode MS', cmbright"
+            },
+            tex2jax: {
+                inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+                processEscapes: true
+              }
+          });
+    </script>
+    <script type="text/javascript"
+    src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+    </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+</head>
+
+<body>
+    <!-- Title Page -->
+    <!-- Dark Theme Example: Change the background colour dark and change the following div "blog-title" into "blog-title white". -->
+    <div class="container blog extra-extra-large" id="first-content" style="background-color: #e4e4e4;">
+        <!-- If you don't have a project cover: Change "blog-title" into "blog-title no-cover"  -->
+        <div class="blog-title no-cover">
+            <div class="blog-intro">
+                <div>
+                    <h1 class="title" style="text-align: center;"><b>Learning Multi-View Aggregation In the Wild for Large-Scale 3D Semantic Segmentation</b></h1>
+                    <br>
+                    <p class="author" style="text-align: center;">
+                        <span class="no-break"><a href="https://drprojects.github.io">Damien Robert</a> <sup>1,2</sup>,</span>
+                        <span class="no-break"><a href="https://www.umr-lastig.fr/bruno-vallet">Bruno Vallet</a> <sup>1</sup>,</span>
+                        <span class="no-break"><a href="https://loiclandrieu.com">Loic Landrieu</a> <sup>1</sup>,</span>
+                    </p>
+
+                    <div class="logo-row">
+                    <div class="logo-item">
+                        <sup>1</sup>
+                        <img src="assets/figures/ign.png" alt="Logo 1" style="width: 70%">
+                    </div>
+
+                    <div class="logo-item">
+                        <sup>2</sup>
+                        <img src="assets/figures/engie.png" alt="Logo 2" style="width: 70%">
+                    </div>
+
+                    </div>
+                    <br>
+                    <!-- Using FontAwesome Free -->
+                    <div class="info" style="text-align: center;">
+                        <div>
+                            <a href="https://arxiv.org/abs/2204.07548" class="button icon" style="background-color: rgba(255, 255, 255, 0.5)"> Paper <i class="fa-regular fa-file-lines"></i></a> &nbsp;&nbsp;
+                            <a href="https://github.com/drprojects/deepviewagg" class="button icon" style="background-color: rgba(255, 255, 255, 0.5)">Code <i class="fab fa-github"></i></a>  &nbsp;&nbsp;
+                            <a href="https://www.youtube.com/watch?v=SoMKwI863tw" class="button icon" style="background-color: rgba(255, 255, 255, 0.5)">Video <i class="fa-solid fa-video"></i></a>
+                            <a href="https://drive.google.com/file/d/1vtOLLM4VNV5x57HT-60PbeR9QRiOfX7_/view" class="button icon" style="background-color: rgba(255, 255, 255, 0.5)">Poster <i class="fa-regular fa-file-image"></i></a>
+                            <a href="https://www.rsipvision.com/ComputerVisionNews-2022July/24/" class="button icon" style="background-color: rgba(255, 255, 255, 0.5)">CV News <i class="fa-regular fa-newspaper"></i></a>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="info" style="text-align: center;">
+                        <h2 class="title" style="text-align: center;"><b>CVPR'22 Best Paper Finalist</b></h2>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="container blog main first" id="blog-main">
+        <h1 >
+            Abstract
+        </h1>
+        <p class="abstract" style="text-align: justify;">
+            Recent works on 3D semantic segmentation propose to exploit the synergy between
+            <b>images 📸</b> and <b>point clouds ☁️️</b> by processing each modality with a dedicated network
+            and projecting learned 2D features onto 3D points. Merging large-scale point clouds
+            and images raises several challenges, such as constructing a mapping between points
+            and pixels, and aggregating features between multiple views. Current methods require
+            mesh reconstruction or specialized sensors to recover occlusions, and use heuristics
+            to select and aggregate available images.
+            </br></br>
+            In contrast, we propose <b>DeepViewAgg</b> an <b>end-to-end
+            trainable multi-view aggregation</b> model leveraging the viewing conditions of 3D
+            points to merge features from images taken at arbitrary positions. Our method can
+            combine standard 2D and 3D networks and outperforms both 3D models operating on
+            colorized point clouds and hybrid 2D/3D networks <b>without requiring colorization,
+            meshing, or true depth maps</b>.
+            </br></br>
+            We set a new state-of-the-art for large-scale
+            indoor/outdoor semantic segmentation on
+            <a href="https://paperswithcode.com/sota/semantic-segmentation-on-s3dis?p=learning-multi-view-aggregation-in-the-wild">S3DIS</a>
+            (74.7 mIoU 6-Fold) and on
+            <a href="https://paperswithcode.com/sota/3d-semantic-segmentation-on-kitti-360?p=learning-multi-view-aggregation-in-the-wild">KITTI-360</a>
+            (58.3 mIoU). Our full pipeline is accessible on
+            <a href="https://github.com/drprojects/DeepViewAgg">GitHub</a>,
+            and only requires <b>raw 3D scans and a set of images and poses</b>.
+        </p>
+    </div>
+
+    <div class="container blog main gray-linear">
+        <img src="assets/figures/teaser.png" style="width: 50%;">
+        <p class="caption" style="text-align: center;">
+            DeepViewAgg uses a simple visibility model to project 2D
+            features onto 3D points and learns to leverage viewing
+            conditions to aggregate multi-view information.
+        </p>
+    </div>
+
+    <div class="container blog main">
+        <h1>Motivation 🤔 </h1>
+        <p class="text" style="text-align: justify;">
+            Modern 3D scene acquisition systems often produce images 📸 along
+            with point clouds ☁️. Previous works already have demonstrated that
+            those modalities are complementary and extracting features from both
+            benefits the scene understanding.
+            </br></br>
+            As an example, it is not possible to distinguish a frame 🖼 from the
+            wall 🧱 on which it is hung solely based on the 3D geometric
+            information in the point cloud ☁️. However, the difference in texture
+            between these two objects can easily be identified in images 📸 of
+            the same scene.
+            </br></br>
+            On the contrary, when objects are poorly-lit, occluded or have
+            uniform textures, it is much easier to identify them by their 3D
+            geometry ☁️ rather than their radiometry 📸.
+            </br></br>
+            To get the intuition of how the 3D and 2D modalities relate, see the
+            interactive example below.
+        </p>
+    </div>
+
+    <div class="container blog large gray-linear">
+        <iframe
+            id="s3dis-frame"
+            src="assets/figures/s3dis_multimodal_sample__pos.html"
+            style="width:100%; border:none; overflow:hidden;">
+        </iframe>
+        <p class="caption" style="text-align: center;">
+            Sample scene from the <a href="http://buildingparser.stanford.edu/dataset.html">S3DIS</a> dataset.
+            Colored balls account for equirectangular picture positions with corresponding images displayed below.
+            <code>RGB</code> shows colorized point cloud.
+            <code>Labels</code> shows semantic labels.
+            <code>Times seen</code> shows how many images see each point.
+            <code>Position RGB</code> colors the points based on their 3D position.
+            In the images below, the <b>mapping between 3D points and
+            the corresponding pixels</b> is shown using the <code>Times seen</code> color scheme.
+            Note that computing such a mapping is a non-trivial task as it requires a <b>visibility model</b> to recover occlusions.
+        </p>
+    </div>
+
+    <div class="container blog main">
+        <p class="text" style="text-align: justify;">
+            Although several works already exist on multimodal learning from point clouds and images, we
+            found that these tend to overlook the multi-view problem for large-scene analysis. Indeed,
+            when analyzing large 3D scenes with images, each point may be seen in multiple images. You can
+            see an illustration of this in the <code>Times seen</code> mode in the visualization. To
+            aggregate this multi-view information, one can use simple max-pool or average-pool schemes.
+            However, this disregards the fact that <b>not all views of a same object are equal</b>. Views can be
+            far, close, sideways, front-facing, occluded, distorted, etc. and carry different qualities of
+            information depending on those observation conditions.
+            <br><br>
+            Our core idea is simply to let a model <b>learn to aggregate the multi-view information based on the
+            observation conditions 👀</b>.
+        </p>
+    </div>
+
+    <div class="container blog main">
+        <h1>Intuition 💡 </h1>
+        <p class="text" style="text-align: justify;">
+            After playing with this tool, you may have noticed several things:
+            <br><br>
+            🔍 3D point clouds ☁️ and 2D images 📸 carry <b>complementary information</b>. This justifies trying to
+            extract features from both modalities.
+            <br><br>
+            🔍 Views of a same object do not carry the same level of information, depending on their
+            observation conditions 👀. By the way, this implies that the <b>colorization</b> scheme used to
+            give RGB colors to the points is <b>non-trivial</b>, although often taken for granted by 3D
+            semantic segmentation methods.
+            <br><br>
+            🔍 Mapping 3D points with pixels of 2D images located in the wild requires recovering the
+            occlusions. This requires computing what is called a <b>visibility model</b>, which can be easily
+            solved if you have a mesh of the scene or if you have depth cameras. But mesh reconstruction
+            is not a simple task and not all acquisition systems are equipped with depth cameras.
+            <br><br>
+            🔍 Some images 📸 have only a small portion of their pixels actually linked to the 3D spherical
+            sample at hand. This means extracting features maps from entire images with CNNs may require
+            a lot of <b>unnecessary computation</b>.
+            <br><br>
+            Our paper addresses these four points to <b>efficiently learn multi-modal aggregation at scale,
+            without colorization, mesh, nor depth cameras</b>.
+        </p>
+    </div>
+
+    <div class="container blog main gray-linear">
+        <h1>Video 📺</h1>
+        <div style="text-align: center;">
+            <iframe width="90%" height="500" src="https://www.youtube.com/embed/SoMKwI863tw"></iframe>
+        </div>
+    </div>
+
+    <div class="container blog main">
+        <h1>Citation 💬</h1>
+        <pre><code class="plaintext">
+@inproceedings{robert2022deepviewagg,
+    title={{Learning Multi-View Aggregation In the Wild for Large-Scale 3D Semantic Segmentation}},
+    author={Robert, Damien and Vallet, Bruno and Landrieu, Loic},
+    booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+    year={2022}
+}
+        </code></pre>
+    </div>
+
+    <div class="container blog main">
+        <h1>Acknowledgments 🙏</h1>
+         <p class="text">
+            This work was funded by 
+             <a href="https://www.engie.com/en/innovation-transition-energetique/centres-de-recherche/crigen">ENGIE Lab CRIGEN</a>
+             and carried out in the
+             <a href="https://www.umr-lastig.fr">LASTIG</a>
+             research unit of
+             <a href="https://www.univ-gustave-eiffel.fr">Univ. Gustave Eiffel</a>.
+        <br><br>
+            We thank <a href="https://www.ai4geo.eu">AI4GEO</a> for sharing their computing resources.
+            AI4GEO is a project funded by the French future investment program led by the Secretariat
+            General for Investment and operated by public investment bank Bpifrance.
+        <br><br>
+            We thank <a href="https://www.linkedin.com/in/fihkh">Philippe Calvez</a>,
+            <a href="https://www.linkedin.com/in/dmitriy-slutskiy">Dmitriy Slutskiy</a>,
+            <a href="https://www.linkedin.com/in/marcosgomesborges">Marcos Gomes-Borges</a>,
+            <a href="https://www.linkedin.com/in/gislechuga/">Gisela Lechuga</a>, from
+            <a href="https://www.engie.com/en/innovation-transition-energetique/centres-de-recherche/crigen">ENGIE Lab CRIGEN</a> and
+            <a href="https://romainloiseau.github.io/">Romain Loiseau</a>,
+            <a href="https://www.linkedin.com/in/vivien-sainte-fare-garnot-41935892">Vivien Sainte Fare Garnot</a>
+            and <a href="https://www.umr-lastig.fr/ewelina-rupnik/">Ewelina Rupnik</a> from the
+            <a href="https://www.umr-lastig.fr">LASTIG</a> lab at <a href="https://www.ign.fr">IGN</a> for inspiring discussions and valuable feedback.
+        </p>
+    </div>
+
+    <!-- Footer Page -->
+    <footer>
+        <div class="container">
+            <p>
+                The style of the website is based on the <a href="https://shikun.io/projects/clarity">Clarity Template</a>.
+            </p>
+        </div>    
+    </footer>
+    
+
+    <script type="importmap">
+        {
+        "imports": {
+          "three": "./assets/scripts/three.module.js"
+        }
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/highlight.min.js"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script src="clarity/clarity.js"></script>
+    <script src="assets/scripts/main.js"></script>
+
+    </body>
+
+    <script>
+        window.addEventListener("message", function (event) {
+          if (event.data?.type === "iframe-height") {
+            const iframe = document.getElementById("s3dis-frame");
+            iframe.style.height = event.data.height + "px";
+          }
+        });
+    </script>
+
+</html>
